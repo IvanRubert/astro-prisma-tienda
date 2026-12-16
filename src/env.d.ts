@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly DATABASE_URL: string;
+  readonly ACCELERATE_URL?: string;
+  readonly SESSION_SECRET?: string;
 }
 
 interface ImportMeta {

@@ -1,0 +1,122 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-brand">Fauna Studio</div>
+      <p class="footer-desc">
+        Boutique contemporánea de nutrición natural, accesorios artesanales y cuidado integral para perros y gatos.
+      </p>
+      <p class="footer-meta">C/ del Bosque 18, 46004 Valencia · +34 960 112 233 · hola@fauna.es</p>
+    </div>
+
+    <div>
+      <h4>Explorar</h4>
+      <ul>
+        <li><a href="/products">Catálogo de productos</a></li>
+        <li><a href="/services">Servicios veterinarios y spa</a></li>
+        <li><a href="/price">Planes de cuidado</a></li>
+        <li><a href="/team">Nuestro equipo</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Comunidad</h4>
+      <ul>
+        <li><a href="/about">Sobre nosotros</a></li>
+        <li><a href="/testimonial">Testimonios</a></li>
+        <li><a href="/blog">Guías y blog</a></li>
+        <li><a href="/contact">Contacto</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Tu cuenta</h4>
+      <ul>
+        <li><a href="/cart">Carro de la compra</a></li>
+        <li><a href="/orders">Mis pedidos</a></li>
+        <li><a href="/login">Iniciar sesión</a></li>
+        <li><a href="/register">Crear cuenta</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 Fauna Studio · Tienda de Animales con Astro & Prisma Postgres</span>
+    <span><a href="/admin">Panel de control</a></span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--forest);
+    color: var(--bg-cream);
+    padding: 4rem 0 2rem;
+    margin-top: 3rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 2.2rem;
+  }
+  .footer-brand {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ochre);
+    margin-bottom: 0.75rem;
+  }
+  .footer-desc {
+    margin: 0 0 1rem;
+    color: rgba(250, 247, 242, 0.8);
+    max-width: 36ch;
+    font-size: 0.94rem;
+  }
+  .footer-meta {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(250, 247, 242, 0.68);
+  }
+  h4 {
+    margin: 0 0 0.9rem;
+    font-size: 0.86rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ochre);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  li a {
+    color: rgba(250, 247, 242, 0.84);
+    font-size: 0.92rem;
+    transition: color 0.15s ease;
+  }
+  li a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .footer-bottom {
+    margin-top: 3rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid rgba(250, 247, 242, 0.15);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.84rem;
+    color: rgba(250, 247, 242, 0.68);
+  }
+  @media (max-width: 860px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

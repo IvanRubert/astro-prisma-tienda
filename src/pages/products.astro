@@ -1,0 +1,139 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { prisma } from "../lib/prisma";
+
+const categorySlug = Astro.url.searchParams.get("category")?.trim() || "";
+const query = Astro.url.searchParams.get("q")?.trim() || "";
+
+const [categories, products] = await Promise.all([
+  prisma.category.findMany({ orderBy: { id: "asc" } }),
+  prisma.product.findMany({
+    where: {
+      ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+      ...(query
+        ? {
+            OR: [
+              { name: { contains: query, mode: "insensitive" } },
+              { description: { contains: query, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    },
+    include: { category: true },
+    orderBy: [{ featured: "desc" }, { id: "asc" }],
+  }),
+]);
+---
+
+<StoreLayout title="Catálogo de Productos — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Tienda online</span>
+      <h1>Productos naturales para tu mascota</h1>
+      <p>
+        Explora nuestra colección de nutrición holística, arneses ergonómicos, descanso sostenible e higiene botánica. Haz clic en <strong>Ver info</strong> para consultar la ficha vía API o <strong>Añadir</strong> para guardarlo en tu carro.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="catalog-toolbar">
+        <div class="cat-pills">
+          <a href="/products" class:list={["cat-pill", { active: !categorySlug }]}>
+            Todos
+          </a>
+          {
+            categories.map((cat) => (
+              <a
+                href={`/products?category=${cat.slug}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+                class:list={["cat-pill", { active: categorySlug === cat.slug }]}
+              >
+                {cat.name}
+              </a>
+            ))
+          }
+        </div>
+
+        <form method="GET" action="/products" class="search-form">
+          {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
+          <input
+            type="search"
+            name="q"
+            value={query}
+            placeholder="Buscar pienso, cama, arnés..."
+            class="input"
+          />
+          <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+        </form>
+      </div>
+
+      {
+        products.length === 0 ? (
+          <div class="card empty-state">
+            <h3 class="serif">No encontramos productos con ese filtro</h3>
+            <p>Prueba con otra categoría o limpia la búsqueda para ver todo el catálogo.</p>
+            <a href="/products" class="btn btn-outline">Ver todos los productos</a>
+          </div>
+        ) : (
+          <div class="grid-4">
+            {products.map((product) => <ProductCard product={product} />)}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .catalog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .cat-pill {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.16s ease;
+  }
+  .cat-pill:hover {
+    border-color: var(--forest);
+    color: var(--forest);
+  }
+  .cat-pill.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--bg-cream);
+  }
+  .search-form {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 280px;
+  }
+  .empty-state {
+    padding: 3rem;
+    text-align: center;
+  }
+  .empty-state h3 {
+    margin: 0 0 0.5rem;
+    color: var(--forest);
+  }
+  .empty-state p {
+    margin: 0 0 1.2rem;
+    color: var(--muted);
+  }
+</style>

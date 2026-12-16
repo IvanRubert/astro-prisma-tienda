@@ -1,0 +1,97 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+
+const testimonials = [
+  {
+    quote: "Mi galga solía temblar al entrar a cualquier peluquería. Con Clara salió tranquila, suave y oliendo a manzanilla.",
+    author: "Sofía Ramírez",
+    pet: "Kira · Galgo español",
+  },
+  {
+    quote: "El cambio al pienso de salmón y la consulta con Marina solucionaron las digestiones pesadas de nuestro cachorro en dos semanas.",
+    author: "Daniel Ortiz",
+    pet: "Bruno · Beagle",
+  },
+  {
+    quote: "Dejar a nuestros dos gatos en el alojamiento boutique nos dio paz total. Recibimos fotos y partes diarios.",
+    author: "Lucía & Marc",
+    pet: "Miso y Nori · Gatos europeos",
+  },
+  {
+    quote: "El arnés en Y nos cambió los paseos. Ya no tose cuando ve una ardilla y el tejido de algodón es comodísimo.",
+    author: "Elena Pardo",
+    pet: "Toby · Mestizo",
+  },
+  {
+    quote: "Las sesiones de etología con Hugo nos dieron herramientas prácticas para gestionar los ladridos en casa.",
+    author: "Javier Giménez",
+    pet: "Lola · Jack Russell",
+  },
+  {
+    quote: "La cama de lino orgánico es la única que mi perra senior no abandona por la noche. Se nota el soporte ortopédico.",
+    author: "Marta Blasco",
+    pet: "Nube · Golden Retriever",
+  },
+];
+---
+
+<StoreLayout title="Testimonios — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Comunidad</span>
+      <h1>Historias de familias satisfechas</h1>
+      <p>
+        Más de 1.400 compañeros peludos confían en nuestros productos y servicios en Valencia y online.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {
+          testimonials.map((t) => (
+            <blockquote class="card test-card">
+              <span class="stars" aria-label="5 estrellas">★★★★★</span>
+              <p>“{t.quote}”</p>
+              <footer>
+                <strong>{t.author}</strong>
+                <span>{t.pet}</span>
+              </footer>
+            </blockquote>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .test-card {
+    margin: 0;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .stars {
+    color: var(--terracotta);
+    letter-spacing: 0.12em;
+    font-size: 0.9rem;
+  }
+  .test-card p {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    color: var(--forest);
+    flex: 1;
+  }
+  .test-card footer strong {
+    display: block;
+    font-size: 0.92rem;
+  }
+  .test-card footer span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>

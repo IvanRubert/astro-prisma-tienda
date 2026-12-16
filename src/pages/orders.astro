@@ -1,0 +1,132 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+import { getSession } from "../lib/auth";
+import { prisma } from "../lib/prisma";
+import { formatDate, formatPrice } from "../lib/format";
+
+const session = await getSession(Astro.cookies);
+if (!session.user) {
+  return Astro.redirect("/login?next=/orders");
+}
+
+const createdId = Astro.url.searchParams.get("created");
+
+const orders = await prisma.order.findMany({
+  where: { userId: session.user.id },
+  include: { items: true },
+  orderBy: { createdAt: "desc" },
+});
+---
+
+<StoreLayout title="Mis Pedidos — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Historial</span>
+      <h1>Mis pedidos</h1>
+      <p>Hola, {session.user.name}. Aquí tienes el detalle de todas tus compras realizadas en Fauna Studio.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {
+        createdId && (
+          <div class="alert alert-success">
+            ¡Pedido #{createdId} confirmado correctamente! Hemos vaciado tu carro y reservado el stock.
+          </div>
+        )
+      }
+
+      {
+        orders.length === 0 ? (
+          <div class="card" style="padding: 2.5rem; text-align:center;">
+            <h2 class="serif" style="margin:0 0 0.5rem; color: var(--forest);">Aún no has realizado pedidos</h2>
+            <p style="margin:0 0 1.25rem; color: var(--muted);">Visita la tienda y añade tus primeros productos al carro.</p>
+            <a href="/products" class="btn btn-primary">Ir a la tienda</a>
+          </div>
+        ) : (
+          <div class="orders-stack">
+            {
+              orders.map((order) => (
+                <article class="card order-card">
+                  <div class="order-head">
+                    <div>
+                      <strong class="serif">Pedido #{order.id}</strong>
+                      <div class="order-meta">{formatDate(order.createdAt)} · Entrega: {order.shippingAddress}</div>
+                    </div>
+                    <div class="order-right">
+                      <span class="badge badge-success">{order.status}</span>
+                      <strong class="order-total">{formatPrice(order.total)}</strong>
+                    </div>
+                  </div>
+                  <ul class="order-items">
+                    {
+                      order.items.map((item) => (
+                        <li>
+                          <span>{item.quantity} × {item.productName}</span>
+                          <span>{formatPrice(item.unitPrice * item.quantity)}</span>
+                        </li>
+                      ))
+                    }
+                  </ul>
+                </article>
+              ))
+            }
+          </div>
+        )
+      }
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .orders-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .order-card {
+    padding: 1.5rem;
+  }
+  .order-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .order-head strong.serif {
+    font-size: 1.25rem;
+    color: var(--forest);
+  }
+  .order-meta {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+  .order-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .order-total {
+    font-size: 1.2rem;
+    color: var(--forest);
+  }
+  .order-items {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+  }
+  .order-items li {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink);
+  }
+</style>

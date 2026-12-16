@@ -1,11 +1,503 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import StoreLayout from "../layouts/StoreLayout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { prisma } from "../lib/prisma";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const [featuredProducts, services, teamMembers] = await Promise.all([
+  prisma.product.findMany({
+    take: 4,
+    orderBy: [{ featured: "desc" }, { id: "asc" }],
+    include: { category: true },
+  }),
+  prisma.service.findMany({
+    take: 6,
+    orderBy: { id: "asc" },
+  }),
+  prisma.team.findMany({
+    take: 4,
+    orderBy: { id: "asc" },
+  }),
+]);
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<StoreLayout title="Fauna Studio — Tienda de Animales & Bienestar">
+  <!-- Hero asimétrico editorial -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Cuidado consciente & boutique animal</span>
+        <h1>Todo lo que tu compañero merece, con alma botánica.</h1>
+        <p class="hero-lead">
+          Nutrición holística sin aditivos, accesorios diseñados para su ergonomía y servicios de bienestar sin estrés. Seleccionado por veterinarios y etólogos.
+        </p>
+        <div class="hero-cta">
+          <a href="/products" class="btn btn-primary">Explorar tienda</a>
+          <a href="/services" class="btn btn-outline">Ver servicios</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <strong>+1.400</strong>
+            <span>Familias felices</span>
+          </div>
+          <div>
+            <strong>100%</strong>
+            <span>Ingredientes trazables</span>
+          </div>
+          <div>
+            <strong>45 €</strong>
+            <span>Envío gratis desde</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-frame">
+          <img src="/images/hero-pets.svg" alt="Ilustración de perro y gato en Fauna Studio" />
+        </div>
+        <div class="hero-floating card">
+          <span class="badge badge-accent">Nuevo ingreso</span>
+          <strong>Consulta nutricional gratuita</strong>
+          <small>Todos los jueves con la Dra. Marina Soler</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sobre nosotros -->
+  <section class="section section-muted">
+    <div class="container about-grid">
+      <div class="about-media">
+        <img src="/images/about-pets.svg" alt="Sobre Fauna Studio" />
+      </div>
+      <div class="about-copy">
+        <span class="eyebrow">Sobre nosotros</span>
+        <h2 class="section-title">Acompañamos su bienestar desde la raíz.</h2>
+        <p class="about-text">
+          En Fauna Studio creemos que una tienda de animales debe ser un espacio tranquilo y transparente. Colaboramos con pequeños productores locales y especialistas en comportamiento para ofrecer solo productos que usaríamos con nuestros propios compañeros.
+        </p>
+        <div class="about-tabs">
+          <div class="about-pill card">
+            <strong>Nuestra misión</strong>
+            <span>Elevar la calidad de vida de perros y gatos mediante alimentación limpia, descanso ergonómico y trato amable.</span>
+          </div>
+          <div class="about-pill card">
+            <strong>Nuestra visión</strong>
+            <span>Construir una comunidad informada donde cada visita combine asesoramiento experto y respeto animal.</span>
+          </div>
+        </div>
+        <div style="margin-top: 1.4rem;">
+          <a href="/about" class="btn btn-outline">Conocer nuestra historia</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Productos destacados -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Selección curada</span>
+          <h2 class="section-title">Productos destacados</h2>
+        </div>
+        <a href="/products" class="btn btn-outline">Ver todo el catálogo →</a>
+      </div>
+
+      <div class="grid-4">
+        {featuredProducts.map((product) => <ProductCard product={product} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Servicios Bento -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Servicios en tienda</span>
+          <h2 class="section-title">Bienestar integral sin jaulas ni prisas</h2>
+        </div>
+        <a href="/services" class="btn btn-primary">Reservar o consultar</a>
+      </div>
+
+      <div class="grid-3">
+        {
+          services.map((srv, idx) => (
+            <article class="service-card card">
+              <div class="service-top">
+                <span class="service-num">0{idx + 1}</span>
+                {srv.priceLabel && <span class="badge badge-success">{srv.priceLabel}</span>}
+              </div>
+              <h3 class="serif">{srv.title}</h3>
+              <p>{srv.description}</p>
+              <a href="/contact" class="service-link">Solicitar cita →</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Oferta Especial -->
+  <section class="section">
+    <div class="container">
+      <div class="offer-banner">
+        <div>
+          <span class="eyebrow" style="color: var(--ochre);">Oferta de temporada</span>
+          <h2 class="serif">20% en tu primer kit de nutrición y paseo</h2>
+          <p>
+            Combina cualquiera de nuestras recetas de pienso holístico con un arnés ergonómico y recibe asesoramiento personalizado incluido.
+          </p>
+          <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1.4rem;">
+            <a href="/products" class="btn btn-accent">Comprar ahora</a>
+            <a href="/price" class="btn btn-outline" style="color: #FAF7F2; border-color: rgba(250,247,242,0.35);">Ver planes mensuales</a>
+          </div>
+        </div>
+        <div class="offer-badge-card">
+          <strong>-20%</strong>
+          <span>Pack Bienvenida</span>
+          <small>Válido en tienda física y online</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Equipo -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Especialistas</span>
+          <h2 class="section-title">Nuestro equipo de cuidado</h2>
+        </div>
+        <a href="/team" class="btn btn-outline">Conocer al equipo →</a>
+      </div>
+
+      <div class="grid-4">
+        {
+          teamMembers.map((member) => (
+            <article class="team-card card">
+              <div class="team-photo">
+                <img src={member.photo} alt={member.name} loading="lazy" />
+              </div>
+              <div class="team-body">
+                <h3 class="serif">{member.name}</h3>
+                <span class="team-role">{member.designation}</span>
+                {member.bio && <p>{member.bio}</p>}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog preview -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Diario Fauna</span>
+          <h2 class="section-title">Guías prácticas para su día a día</h2>
+        </div>
+        <a href="/blog" class="btn btn-outline">Leer todos los artículos →</a>
+      </div>
+
+      <div class="grid-3">
+        <article class="blog-card card">
+          <img src="/images/blog-1.svg" alt="Nutrición natural" />
+          <div class="blog-body">
+            <span class="badge">Nutrición · 5 min</span>
+            <h3 class="serif">Cómo leer etiquetas de pienso sin dejarte engañar</h3>
+            <p>Aprende a identificar proteínas de calidad, porcentajes reales de carne y carbohidratos recomendables.</p>
+            <a href="/blog" class="service-link">Leer guía →</a>
+          </div>
+        </article>
+        <article class="blog-card card">
+          <img src="/images/blog-2.svg" alt="Paseo sin tirones" />
+          <div class="blog-body">
+            <span class="badge">Etología · 4 min</span>
+            <h3 class="serif">Por qué el arnés en Y protege el cuello y hombros</h3>
+            <p>Claves anatómicas para elegir la talla correcta y disfrutar de paseos calmados y olfativos.</p>
+            <a href="/blog" class="service-link">Leer guía →</a>
+          </div>
+        </article>
+        <article class="blog-card card">
+          <img src="/images/blog-3.svg" alt="Enriquecimiento felino" />
+          <div class="blog-body">
+            <span class="badge">Hogar · 6 min</span>
+            <h3 class="serif">Enriquecimiento vertical para gatos en pisos urbanos</h3>
+            <p>Ideas sencillas con sisal, luz natural y zonas elevadas para reducir el aburrimiento felino.</p>
+            <a href="/blog" class="service-link">Leer guía →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .hero {
+    padding: 3.5rem 0 4.2rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .hero-copy h1 {
+    margin: 0.7rem 0 1rem;
+    font-family: var(--font-serif);
+    font-size: clamp(2.4rem, 4.7vw, 3.85rem);
+    line-height: 1.04;
+    color: var(--forest);
+    font-weight: 600;
+  }
+  .hero-lead {
+    margin: 0 0 1.75rem;
+    font-size: 1.08rem;
+    color: var(--muted);
+    max-width: 48ch;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.2rem;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 2.2rem;
+    flex-wrap: wrap;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .hero-stats strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
+    color: var(--forest);
+  }
+  .hero-stats span {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .hero-visual {
+    position: relative;
+  }
+  .hero-frame {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+  .hero-floating {
+    position: absolute;
+    left: -1.5rem;
+    bottom: -1.25rem;
+    padding: 1rem 1.25rem;
+    max-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    box-shadow: var(--shadow-md);
+  }
+  .hero-floating strong {
+    font-size: 0.95rem;
+    color: var(--forest);
+  }
+  .hero-floating small {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .about-media {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+  }
+  .about-text {
+    margin: 1rem 0 1.4rem;
+    color: var(--muted);
+  }
+  .about-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .about-pill {
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .about-pill strong {
+    color: var(--forest);
+    font-family: var(--font-serif);
+  }
+  .about-pill span {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .service-card {
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .service-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .service-num {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--terracotta);
+  }
+  .service-card h3 {
+    margin: 0.2rem 0 0;
+    font-size: 1.3rem;
+    color: var(--forest);
+  }
+  .service-card p {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--muted);
+    flex: 1;
+  }
+  .service-link {
+    margin-top: 0.5rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--terracotta-dark);
+  }
+  .offer-banner {
+    background: var(--forest);
+    color: var(--bg-cream);
+    border-radius: var(--radius-xl);
+    padding: 3rem;
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: 2rem;
+    align-items: center;
+    box-shadow: var(--shadow-lg);
+  }
+  .offer-banner h2 {
+    margin: 0.5rem 0 0.8rem;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    line-height: 1.12;
+  }
+  .offer-banner p {
+    margin: 0;
+    color: rgba(250, 247, 242, 0.82);
+    max-width: 48ch;
+  }
+  .offer-badge-card {
+    background: rgba(250, 247, 242, 0.08);
+    border: 1px solid rgba(250, 247, 242, 0.22);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .offer-badge-card strong {
+    font-family: var(--font-serif);
+    font-size: 3.4rem;
+    line-height: 1;
+    color: var(--ochre);
+  }
+  .offer-badge-card span {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .offer-badge-card small {
+    color: rgba(250, 247, 242, 0.72);
+  }
+  .team-card {
+    overflow: hidden;
+  }
+  .team-photo {
+    aspect-ratio: 4 / 4.2;
+    background: var(--bg-sand);
+    overflow: hidden;
+  }
+  .team-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .team-body {
+    padding: 1.2rem;
+  }
+  .team-body h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--forest);
+  }
+  .team-role {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--terracotta);
+    margin: 0.2rem 0 0.55rem;
+  }
+  .team-body p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .blog-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .blog-card img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .blog-body {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+  }
+  .blog-body h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--forest);
+    line-height: 1.24;
+  }
+  .blog-body p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+    flex: 1;
+  }
+  @media (max-width: 920px) {
+    .hero-grid,
+    .about-grid,
+    .offer-banner {
+      grid-template-columns: 1fr;
+    }
+    .hero-floating {
+      position: static;
+      margin-top: 1rem;
+      max-width: 100%;
+    }
+    .about-tabs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

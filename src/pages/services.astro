@@ -1,0 +1,123 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+import { prisma } from "../lib/prisma";
+
+const services = await prisma.service.findMany({ orderBy: { id: "asc" } });
+---
+
+<StoreLayout title="Servicios — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Cuidado & bienestar</span>
+      <h1>Servicios diseñados sin estrés</h1>
+      <p>
+        Alojamiento sin jaulas, peluquería con cosmética vegana, etología respetuosa y revisiones preventivas en un entorno tranquilo.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {
+          services.map((srv, idx) => (
+            <article class="service-item card">
+              <div class="service-head">
+                <span class="badge badge-accent">Servicio 0{idx + 1}</span>
+                {srv.priceLabel && <span class="badge badge-success">{srv.priceLabel}</span>}
+              </div>
+              <h2 class="serif">{srv.title}</h2>
+              <p>{srv.description}</p>
+              <a href="/contact" class="btn btn-sm btn-outline">Solicitar información</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Opiniones reales</span>
+          <h2 class="section-title">Lo que dicen nuestras familias</h2>
+        </div>
+        <a href="/testimonial" class="btn btn-outline">Ver más testimonios →</a>
+      </div>
+
+      <div class="grid-3">
+        <blockquote class="quote-card card">
+          <p>“Mi galga solía temblar al entrar a cualquier peluquería. Con Clara salió tranquila, suave y oliendo a manzanilla.”</p>
+          <footer>
+            <strong>Sofía Ramírez</strong>
+            <span>Tutora de Kira (Galgo)</span>
+          </footer>
+        </blockquote>
+        <blockquote class="quote-card card">
+          <p>“El cambio al pienso de salmón y la consulta con Marina solucionaron las digestiones pesadas de nuestro cachorro.”</p>
+          <footer>
+            <strong>Daniel Ortiz</strong>
+            <span>Tutor de Bruno (Beagle)</span>
+          </footer>
+        </blockquote>
+        <blockquote class="quote-card card">
+          <p>“Dejar a nuestros dos gatos en el alojamiento boutique nos dio paz total. Recibimos fotos y vídeos cada tarde.”</p>
+          <footer>
+            <strong>Lucía & Marc</strong>
+            <span>Tutores de Miso y Nori</span>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .service-item {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .service-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .service-item h2 {
+    margin: 0.25rem 0 0;
+    font-size: 1.4rem;
+    color: var(--forest);
+  }
+  .service-item p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+    flex: 1;
+  }
+  .quote-card {
+    margin: 0;
+    padding: 1.65rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.2rem;
+  }
+  .quote-card p {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    color: var(--forest);
+  }
+  .quote-card footer strong {
+    display: block;
+    font-size: 0.92rem;
+  }
+  .quote-card footer span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>

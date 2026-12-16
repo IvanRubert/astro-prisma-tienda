@@ -1,0 +1,292 @@
+<!-- Ventana modal 1: Información del producto (/api/show/{id}) -->
+<div class="modal-backdrop" id="product-info-modal" hidden>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-product-name">
+    <button type="button" class="modal-close" data-close-modal="product-info-modal" aria-label="Cerrar">×</button>
+    <div class="modal-product-grid">
+      <div class="modal-product-photo">
+        <img id="modal-product-img" src="/images/prod-1.svg" alt="" />
+      </div>
+      <div class="modal-product-info">
+        <span class="badge badge-success" id="modal-product-cat">Categoría</span>
+        <h3 id="modal-product-name" class="serif">Producto</h3>
+        <p id="modal-product-desc" class="modal-desc"></p>
+        <div class="modal-price-row">
+          <span id="modal-product-price" class="modal-price">0,00 €</span>
+          <span id="modal-product-stock" class="badge">Stock</span>
+        </div>
+        <div class="modal-actions-row">
+          <label class="qty-box">
+            <span>Cant.</span>
+            <input type="number" id="modal-product-qty" value="1" min="1" max="20" class="input" />
+          </label>
+          <button type="button" class="btn btn-accent" id="modal-add-to-cart-btn">
+            Añadir al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana modal 2: Confirmación producto añadido al carrito -->
+<div class="modal-backdrop" id="cart-added-modal" hidden>
+  <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+    <button type="button" class="modal-close" data-close-modal="cart-added-modal" aria-label="Cerrar">×</button>
+    <span class="eyebrow">Carrito actualizado</span>
+    <h3 id="cart-modal-title" class="serif" style="margin: 0.4rem 0 1rem; color: var(--forest);">
+      Producto añadido al carro
+    </h3>
+    <div class="cart-added-preview">
+      <img id="cart-modal-img" src="/images/prod-1.svg" alt="" />
+      <div>
+        <strong id="cart-modal-name">Producto</strong>
+        <div id="cart-modal-price" style="color: var(--terracotta); font-weight: 700;"></div>
+        <div id="cart-modal-total" style="font-size: 0.86rem; color: var(--muted); margin-top: 0.25rem;"></div>
+      </div>
+    </div>
+    <div class="modal-footer-actions">
+      <button type="button" class="btn btn-outline" data-close-modal="cart-added-modal">
+        Seguir comprando
+      </button>
+      <a href="/cart" class="btn btn-primary">Ver carro de la compra</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .modal-backdrop[hidden] {
+    display: none;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(20, 32, 26, 0.52);
+    backdrop-filter: blur(5px);
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+  }
+  .modal-dialog {
+    position: relative;
+    width: min(720px, 100%);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-dialog-sm {
+    width: min(460px, 100%);
+  }
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--forest);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .modal-product-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.6rem;
+    align-items: center;
+  }
+  .modal-product-photo {
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--bg-sand);
+    aspect-ratio: 1 / 1;
+  }
+  .modal-product-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .modal-product-info h3 {
+    margin: 0.65rem 0 0.5rem;
+    font-size: 1.55rem;
+    color: var(--forest);
+    line-height: 1.15;
+  }
+  .modal-desc {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .modal-price-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+  .modal-price {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--forest);
+  }
+  .modal-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .qty-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .qty-box input {
+    width: 72px;
+    padding: 0.55rem 0.65rem;
+  }
+  .cart-added-preview {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+  .cart-added-preview img {
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--bg-sand);
+  }
+  .modal-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 640px) {
+    .modal-product-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const euro = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+  const infoModal = document.getElementById("product-info-modal");
+  const cartModal = document.getElementById("cart-added-modal");
+  let activeProductId: number | null = null;
+
+  function openModal(el: HTMLElement | null) {
+    if (el) el.hidden = false;
+  }
+
+  function closeModal(el: HTMLElement | null) {
+    if (el) el.hidden = true;
+  }
+
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-close-modal");
+      if (id) closeModal(document.getElementById(id));
+    });
+  });
+
+  [infoModal, cartModal].forEach((modal) => {
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(modal);
+    });
+  });
+
+  async function addProduct(productId: number, quantity = 1) {
+    const res = await fetch(`/api/cart/add/${productId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quantity }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || "No se pudo añadir el producto.");
+      return;
+    }
+
+    const badge = document.getElementById("header-cart-count");
+    if (badge) badge.textContent = String(data.totalItems);
+
+    const img = document.getElementById("cart-modal-img") as HTMLImageElement | null;
+    const name = document.getElementById("cart-modal-name");
+    const price = document.getElementById("cart-modal-price");
+    const total = document.getElementById("cart-modal-total");
+
+    if (img) img.src = data.product.photo;
+    if (name) name.textContent = data.product.name;
+    if (price) price.textContent = euro.format(data.product.price);
+    if (total) total.textContent = `Total de artículos en el carro: ${data.totalItems}`;
+
+    closeModal(infoModal);
+    openModal(cartModal);
+  }
+
+  document.addEventListener("click", async (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    const quickBtn = target.closest("[data-quick-view]") as HTMLElement | null;
+    if (quickBtn) {
+      const id = Number(quickBtn.getAttribute("data-quick-view"));
+      if (!id) return;
+      const res = await fetch(`/api/show/${id}`);
+      if (!res.ok) return;
+      const p = await res.json();
+      activeProductId = p.id;
+
+      const img = document.getElementById("modal-product-img") as HTMLImageElement | null;
+      const cat = document.getElementById("modal-product-cat");
+      const name = document.getElementById("modal-product-name");
+      const desc = document.getElementById("modal-product-desc");
+      const price = document.getElementById("modal-product-price");
+      const stock = document.getElementById("modal-product-stock");
+      const qtyInput = document.getElementById("modal-product-qty") as HTMLInputElement | null;
+      const addBtn = document.getElementById("modal-add-to-cart-btn") as HTMLButtonElement | null;
+
+      if (img) {
+        img.src = p.photo;
+        img.alt = p.name;
+      }
+      if (cat) cat.textContent = p.category || "General";
+      if (name) name.textContent = p.name;
+      if (desc) desc.textContent = p.description;
+      if (price) price.textContent = euro.format(p.price);
+      if (stock) stock.textContent = p.stock > 0 ? `${p.stock} disponibles` : "Agotado";
+      if (qtyInput) {
+        qtyInput.value = "1";
+        qtyInput.max = String(Math.max(1, p.stock));
+      }
+      if (addBtn) addBtn.disabled = p.stock <= 0;
+
+      openModal(infoModal);
+      return;
+    }
+
+    const addBtn = target.closest("[data-add-cart]") as HTMLElement | null;
+    if (addBtn) {
+      const id = Number(addBtn.getAttribute("data-add-cart"));
+      if (id) await addProduct(id, 1);
+    }
+  });
+
+  document.getElementById("modal-add-to-cart-btn")?.addEventListener("click", async () => {
+    if (!activeProductId) return;
+    const qtyInput = document.getElementById("modal-product-qty") as HTMLInputElement | null;
+    const qty = Math.max(1, Number(qtyInput?.value || 1));
+    await addProduct(activeProductId, qty);
+  });
+</script>

@@ -1,0 +1,112 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+
+const posts = [
+  {
+    title: "Cómo leer etiquetas de pienso sin dejarte engañar",
+    category: "Nutrición",
+    date: "12 Dic 2026",
+    author: "Dra. Marina Soler",
+    image: "/images/blog-1.svg",
+    excerpt:
+      "Descubre por qué el primer ingrediente no siempre cuenta toda la historia y cómo calcular el porcentaje real de proteína animal tras el deshidratado.",
+  },
+  {
+    title: "Por qué el arnés en Y protege el cuello y hombros",
+    category: "Etología",
+    date: "04 Dic 2026",
+    author: "Hugo Navarro",
+    image: "/images/blog-2.svg",
+    excerpt:
+      "Un arnés que cruza por delante del pecho limita el movimiento escapular. Te enseñamos a medir dos dedos de holgura para un paseo cómodo.",
+  },
+  {
+    title: "Enriquecimiento vertical para gatos en pisos urbanos",
+    category: "Bienestar Felino",
+    date: "27 Nov 2026",
+    author: "Mateo Ríos",
+    image: "/images/blog-3.svg",
+    excerpt:
+      "Estantes seguros, rascadores de sisal macizo y puntos de observación junto a la ventana mejoran la calma y reducen el estrés territorial.",
+  },
+];
+---
+
+<StoreLayout title="Blog & Guías — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Diario Fauna</span>
+      <h1>Artículos sobre cuidado animal</h1>
+      <p>
+        Consejos escritos por nuestro equipo veterinario, de etología y peluquería para cuidar mejor a perros y gatos.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {
+          posts.map((post) => (
+            <article class="card blog-entry">
+              <img src={post.image} alt={post.title} />
+              <div class="blog-entry-body">
+                <div class="blog-meta">
+                  <span class="badge badge-success">{post.category}</span>
+                  <span>{post.date}</span>
+                </div>
+                <h2 class="serif">{post.title}</h2>
+                <p>{post.excerpt}</p>
+                <div class="blog-author">Escrito por <strong>{post.author}</strong></div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .blog-entry {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .blog-entry img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .blog-entry-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    flex: 1;
+  }
+  .blog-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .blog-entry-body h2 {
+    margin: 0;
+    font-size: 1.32rem;
+    line-height: 1.22;
+    color: var(--forest);
+  }
+  .blog-entry-body p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+    flex: 1;
+  }
+  .blog-author {
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+</style>

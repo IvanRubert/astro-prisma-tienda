@@ -1,0 +1,134 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+
+const plans = [
+  {
+    name: "Plan Esencial",
+    price: "39 €",
+    period: "/mes",
+    desc: "Ideal para mantener su higiene y revisiones al día sin sorpresas.",
+    featured: false,
+    items: [
+      "1 baño botánico mensual",
+      "Revisión de oídos, uñas y almohadillas",
+      "10% de descuento en alimentación natural",
+      "Consulta nutricional trimestral",
+    ],
+  },
+  {
+    name: "Plan Bienestar",
+    price: "69 €",
+    period: "/mes",
+    desc: "Nuestro plan más equilibrado con peluquería, paseos y seguimiento veterinario.",
+    featured: true,
+    items: [
+      "2 baños botánicos o 1 sesión de corte completo",
+      "4 paseos activos guiados al mes",
+      "15% de descuento en toda la tienda",
+      "Chequeo preventivo semestral incluido",
+      "Prioridad en alojamiento boutique",
+    ],
+  },
+  {
+    name: "Plan Integral",
+    price: "109 €",
+    period: "/mes",
+    desc: "Cobertura total para familias que buscan acompañamiento continuo.",
+    featured: false,
+    items: [
+      "Sesiones ilimitadas de higiene y cepillado",
+      "8 paseos o sesiones de enriquecimiento",
+      "2 noches de alojamiento al año incluidas",
+      "20% de descuento en productos seleccionados",
+      "Línea directa con etología y nutrición",
+    ],
+  },
+];
+---
+
+<StoreLayout title="Planes de Cuidado — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Suscripciones</span>
+      <h1>Planes mensuales de cuidado</h1>
+      <p>
+        Cuida la salud, el pelaje y la rutina de tu compañero con cuotas transparentes y sin permanencia.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {
+          plans.map((plan) => (
+            <article class:list={["plan-card card", { featured: plan.featured }]}>
+              {plan.featured && <span class="badge badge-accent">Más elegido</span>}
+              <h2 class="serif">{plan.name}</h2>
+              <div class="plan-price">
+                <strong>{plan.price}</strong>
+                <span>{plan.period}</span>
+              </div>
+              <p class="plan-desc">{plan.desc}</p>
+              <ul class="plan-list">
+                {plan.items.map((item) => <li>✓ {item}</li>)}
+              </ul>
+              <a
+                href="/contact"
+                class:list={["btn", plan.featured ? "btn-accent" : "btn-primary"]}
+                style="width:100%"
+              >
+                Solicitar este plan
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .plan-card {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    align-items: flex-start;
+  }
+  .plan-card.featured {
+    background: var(--forest);
+    color: var(--bg-cream);
+    border-color: var(--forest);
+    box-shadow: var(--shadow-lg);
+  }
+  .plan-card h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+  .plan-price strong {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+  .plan-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    opacity: 0.82;
+  }
+  .plan-list {
+    list-style: none;
+    margin: 0.5rem 0 1rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.92rem;
+    flex: 1;
+  }
+</style>

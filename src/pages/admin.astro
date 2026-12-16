@@ -1,0 +1,814 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+import { getSession, isAdmin } from "../lib/auth";
+import { prisma } from "../lib/prisma";
+import { formatDate, formatPrice } from "../lib/format";
+
+const session = await getSession(Astro.cookies);
+if (!session.user) {
+  return Astro.redirect("/login?next=/admin");
+}
+
+const authorized = isAdmin(session.user);
+
+const [products, categories, team, users, orders, messages] = authorized
+  ? await Promise.all([
+      prisma.product.findMany({ include: { category: true }, orderBy: { id: "desc" } }),
+      prisma.category.findMany({ orderBy: { id: "asc" } }),
+      prisma.team.findMany({ orderBy: { id: "asc" } }),
+      prisma.user.findMany({
+        select: { id: true, name: true, email: true, role: true, createdAt: true },
+        orderBy: { id: "asc" },
+      }),
+      prisma.order.findMany({
+        include: {
+          user: { select: { name: true, email: true } },
+          items: true,
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" } }),
+    ])
+  : [[], [], [], [], [], []];
+---
+
+<StoreLayout title="Panel de Control — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Back-office</span>
+      <h1>Panel de control de la tienda</h1>
+      <p>
+        Administra productos (con subida de imágenes), miembros del equipo, pedidos de clientes, usuarios y mensajes de contacto.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {
+        !authorized ? (
+          <div class="card" style="padding: 2.5rem; text-align: center;">
+            <h2 class="serif" style="margin:0 0 0.5rem; color: var(--forest);">Acceso restringido (403)</h2>
+            <p style="margin:0 0 1.25rem; color: var(--muted);">
+              Tu cuenta actual ({session.user.email}) tiene rol <code>{session.user.role}</code>. Necesitas rol <code>ROLE_ADMIN</code> para acceder al panel.
+            </p>
+            <a href="/" class="btn btn-primary">Volver a la tienda</a>
+          </div>
+        ) : (
+          <div class="admin-shell">
+            <div class="kpi-grid">
+              <div class="card kpi-card">
+                <span>Productos</span>
+                <strong>{products.length}</strong>
+              </div>
+              <div class="card kpi-card">
+                <span>Equipo</span>
+                <strong>{team.length}</strong>
+              </div>
+              <div class="card kpi-card">
+                <span>Pedidos</span>
+                <strong>{orders.length}</strong>
+              </div>
+              <div class="card kpi-card">
+                <span>Usuarios</span>
+                <strong>{users.length}</strong>
+              </div>
+              <div class="card kpi-card">
+                <span>Mensajes</span>
+                <strong>{messages.length}</strong>
+              </div>
+            </div>
+
+            <div id="admin-feedback" class="alert" hidden></div>
+
+            <div class="admin-tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-tab="tab-products">Productos</button>
+              <button type="button" class="tab-btn" data-tab="tab-team">Equipo</button>
+              <button type="button" class="tab-btn" data-tab="tab-orders">Pedidos</button>
+              <button type="button" class="tab-btn" data-tab="tab-users">Usuarios</button>
+              <button type="button" class="tab-btn" data-tab="tab-messages">Mensajes</button>
+            </div>
+
+            <!-- TAB 1: PRODUCTOS -->
+            <div class="tab-panel" id="tab-products">
+              <div class="admin-split">
+                <div class="card admin-form-card">
+                  <h2 class="serif">Nuevo producto</h2>
+                  <form id="create-product-form" class="admin-form" enctype="multipart/form-data">
+                    <div class="field">
+                      <label for="p-name">Nombre</label>
+                      <input id="p-name" name="name" required class="input" placeholder="Ej. Collar de Cáñamo Natural" />
+                    </div>
+                    <div class="two-cols">
+                      <div class="field">
+                        <label for="p-price">Precio (€)</label>
+                        <input id="p-price" name="price" type="number" step="0.01" min="0" required class="input" placeholder="24.90" />
+                      </div>
+                      <div class="field">
+                        <label for="p-stock">Stock</label>
+                        <input id="p-stock" name="stock" type="number" min="0" value="15" required class="input" />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="p-cat">Categoría</label>
+                      <select id="p-cat" name="categoryId" class="select">
+                        {categories.map((c) => <option value={c.id}>{c.name}</option>)}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="p-desc">Descripción</label>
+                      <textarea id="p-desc" name="description" rows="3" required class="textarea"></textarea>
+                    </div>
+                    <div class="field">
+                      <label for="p-photo">Ruta o URL de imagen (opcional si subes archivo)</label>
+                      <input id="p-photo" name="photo" class="input" value="/images/prod-1.svg" />
+                    </div>
+                    <div class="field">
+                      <label for="p-file">O subir imagen local</label>
+                      <input id="p-file" name="photoFile" type="file" accept="image/*" class="input" />
+                    </div>
+                    <label class="check-row">
+                      <input type="checkbox" name="featured" />
+                      <span>Mostrar como producto destacado en portada</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Guardar producto</button>
+                  </form>
+                </div>
+
+                <div class="card admin-table-card">
+                  <h2 class="serif">Listado de productos</h2>
+                  <div class="table-wrap">
+                    <table class="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Producto</th>
+                          <th>Categoría</th>
+                          <th>Precio</th>
+                          <th>Stock</th>
+                          <th>Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {
+                          products.map((p) => (
+                            <tr>
+                              <td>
+                                <div class="row-media">
+                                  <img src={p.photo} alt={p.name} />
+                                  <div>
+                                    <strong>{p.name}</strong>
+                                    {p.featured && <span class="badge badge-accent" style="margin-left:0.35rem">Destacado</span>}
+                                  </div>
+                                </div>
+                              </td>
+                              <td>{p.category?.name ?? "General"}</td>
+                              <td>{formatPrice(p.price)}</td>
+                              <td>{p.stock}</td>
+                              <td>
+                                <div class="row-actions">
+                                  <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline"
+                                    data-edit-product={JSON.stringify({
+                                      id: p.id,
+                                      name: p.name,
+                                      description: p.description,
+                                      price: p.price,
+                                      stock: p.stock,
+                                      categoryId: p.categoryId,
+                                      photo: p.photo,
+                                      featured: p.featured,
+                                    })}
+                                  >
+                                    Editar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline btn-danger"
+                                    data-delete-product={p.id}
+                                  >
+                                    Eliminar
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: EQUIPO -->
+            <div class="tab-panel" id="tab-team" hidden>
+              <div class="admin-split">
+                <div class="card admin-form-card">
+                  <h2 class="serif">Añadir miembro al equipo</h2>
+                  <form id="create-team-form" class="admin-form" enctype="multipart/form-data">
+                    <div class="field">
+                      <label for="t-name">Nombre</label>
+                      <input id="t-name" name="name" required class="input" />
+                    </div>
+                    <div class="field">
+                      <label for="t-role">Especialidad / Puesto</label>
+                      <input id="t-role" name="designation" required class="input" placeholder="Ej. Auxiliar Veterinaria" />
+                    </div>
+                    <div class="field">
+                      <label for="t-bio">Biografía breve</label>
+                      <textarea id="t-bio" name="bio" rows="3" class="textarea"></textarea>
+                    </div>
+                    <div class="field">
+                      <label for="t-photo">Ruta de imagen</label>
+                      <input id="t-photo" name="photo" class="input" value="/images/team-1.svg" />
+                    </div>
+                    <div class="field">
+                      <label for="t-file">O subir foto</label>
+                      <input id="t-file" name="photoFile" type="file" accept="image/*" class="input" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Añadir miembro</button>
+                  </form>
+                </div>
+
+                <div class="card admin-table-card">
+                  <h2 class="serif">Equipo registrado</h2>
+                  <div class="table-wrap">
+                    <table class="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Especialista</th>
+                          <th>Puesto</th>
+                          <th>Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {
+                          team.map((m) => (
+                            <tr>
+                              <td>
+                                <div class="row-media">
+                                  <img src={m.photo} alt={m.name} />
+                                  <strong>{m.name}</strong>
+                                </div>
+                              </td>
+                              <td>{m.designation}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  class="btn btn-sm btn-outline btn-danger"
+                                  data-delete-team={m.id}
+                                >
+                                  Eliminar
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: PEDIDOS -->
+            <div class="tab-panel" id="tab-orders" hidden>
+              <div class="card admin-table-card">
+                <h2 class="serif">Pedidos de clientes</h2>
+                <div class="table-wrap">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Artículos</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {
+                        orders.map((o) => (
+                          <tr>
+                            <td><strong>#{o.id}</strong><br /><small>{formatDate(o.createdAt)}</small></td>
+                            <td>
+                              <strong>{o.user.name}</strong><br />
+                              <small>{o.user.email}</small><br />
+                              <small>{o.shippingAddress}</small>
+                            </td>
+                            <td>
+                              {o.items.map((it) => (
+                                <div>{it.quantity} × {it.productName}</div>
+                              ))}
+                            </td>
+                            <td><strong>{formatPrice(o.total)}</strong></td>
+                            <td>
+                              <select class="select" data-order-status={o.id}>
+                                {["CONFIRMED", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED"].map((st) => (
+                                  <option value={st} selected={o.status === st}>{st}</option>
+                                ))}
+                              </select>
+                            </td>
+                          </tr>
+                        ))
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: USUARIOS -->
+            <div class="tab-panel" id="tab-users" hidden>
+              <div class="card admin-table-card">
+                <h2 class="serif">Usuarios registrados</h2>
+                <div class="table-wrap">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {
+                        users.map((u) => (
+                          <tr>
+                            <td><strong>{u.name}</strong></td>
+                            <td>{u.email}</td>
+                            <td>
+                              <span class:list={["badge", u.role === "ROLE_ADMIN" ? "badge-accent" : "badge-success"]}>
+                                {u.role}
+                              </span>
+                            </td>
+                            <td>
+                              <div class="row-actions">
+                                <button
+                                  type="button"
+                                  class="btn btn-sm btn-outline"
+                                  data-toggle-role={u.id}
+                                  data-next-role={u.role === "ROLE_ADMIN" ? "ROLE_USER" : "ROLE_ADMIN"}
+                                  disabled={u.id === session.user.id}
+                                >
+                                  Cambiar rol
+                                </button>
+                                <button
+                                  type="button"
+                                  class="btn btn-sm btn-outline btn-danger"
+                                  data-delete-user={u.id}
+                                  disabled={u.id === session.user.id}
+                                >
+                                  Eliminar
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: MENSAJES -->
+            <div class="tab-panel" id="tab-messages" hidden>
+              <div class="card admin-table-card">
+                <h2 class="serif">Mensajes de contacto</h2>
+                {
+                  messages.length === 0 ? (
+                    <p style="color: var(--muted);">No hay mensajes todavía.</p>
+                  ) : (
+                    <div class="messages-list">
+                      {
+                        messages.map((msg) => (
+                          <article class="msg-box">
+                            <div class="msg-head">
+                              <strong>{msg.subject}</strong>
+                              <span>{formatDate(msg.createdAt)}</span>
+                            </div>
+                            <div class="msg-from">{msg.name} ({msg.email})</div>
+                            <p>{msg.message}</p>
+                          </article>
+                        ))
+                      }
+                    </div>
+                  )
+                }
+              </div>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Modal edición rápida de producto -->
+  <div class="modal-backdrop" id="edit-product-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close" id="close-edit-modal" aria-label="Cerrar">×</button>
+      <h2 class="serif" style="margin:0 0 1rem; color: var(--forest);">Editar producto</h2>
+      <form id="edit-product-form" class="admin-form" enctype="multipart/form-data">
+        <input type="hidden" name="id" id="ep-id" />
+        <div class="field">
+          <label for="ep-name">Nombre</label>
+          <input id="ep-name" name="name" required class="input" />
+        </div>
+        <div class="two-cols">
+          <div class="field">
+            <label for="ep-price">Precio (€)</label>
+            <input id="ep-price" name="price" type="number" step="0.01" min="0" required class="input" />
+          </div>
+          <div class="field">
+            <label for="ep-stock">Stock</label>
+            <input id="ep-stock" name="stock" type="number" min="0" required class="input" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ep-cat">Categoría</label>
+          <select id="ep-cat" name="categoryId" class="select">
+            {categories.map((c) => <option value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="ep-desc">Descripción</label>
+          <textarea id="ep-desc" name="description" rows="3" required class="textarea"></textarea>
+        </div>
+        <div class="field">
+          <label for="ep-photo">Imagen URL / ruta</label>
+          <input id="ep-photo" name="photo" class="input" />
+        </div>
+        <div class="field">
+          <label for="ep-file">O reemplazar con archivo nuevo</label>
+          <input id="ep-file" name="photoFile" type="file" accept="image/*" class="input" />
+        </div>
+        <label class="check-row">
+          <input type="checkbox" name="featured" id="ep-featured" />
+          <span>Producto destacado</span>
+        </label>
+        <button type="submit" class="btn btn-primary">Actualizar producto</button>
+      </form>
+    </div>
+  </div>
+</StoreLayout>
+
+<style>
+  .admin-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .kpi-card {
+    padding: 1.15rem 1.3rem;
+  }
+  .kpi-card span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .kpi-card strong {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    color: var(--forest);
+  }
+  .admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tab-btn {
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--bg-cream);
+  }
+  .admin-split {
+    display: grid;
+    grid-template-columns: 0.9fr 1.35fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .admin-form-card,
+  .admin-table-card {
+    padding: 1.6rem;
+  }
+  .admin-form-card h2,
+  .admin-table-card h2 {
+    margin: 0 0 1.15rem;
+    color: var(--forest);
+    font-size: 1.35rem;
+  }
+  .admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+    color: var(--forest);
+    font-weight: 600;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .admin-table th,
+  .admin-table td {
+    padding: 0.8rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .admin-table th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .row-media {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .row-media img {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--bg-sand);
+  }
+  .row-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .btn-danger {
+    color: #9e3318;
+    border-color: #e6c4ba;
+  }
+  .messages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .msg-box {
+    padding: 1.1rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-cream);
+  }
+  .msg-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--forest);
+  }
+  .msg-from {
+    font-size: 0.84rem;
+    color: var(--terracotta-dark);
+    font-weight: 600;
+    margin: 0.2rem 0 0.5rem;
+  }
+  .msg-box p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .modal-backdrop[hidden] {
+    display: none;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(20, 32, 26, 0.52);
+    backdrop-filter: blur(5px);
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+  }
+  .modal-dialog {
+    position: relative;
+    width: min(560px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 1.25rem;
+  }
+  @media (max-width: 980px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .admin-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const feedback = document.getElementById("admin-feedback");
+  function notify(msg: string, isError = false) {
+    if (!feedback) return;
+    feedback.hidden = false;
+    feedback.className = isError ? "alert alert-error" : "alert alert-success";
+    feedback.textContent = msg;
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll("[data-tab]");
+  const panels = document.querySelectorAll(".tab-panel");
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-tab");
+      tabBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      panels.forEach((p) => {
+        (p as HTMLElement).hidden = p.id !== targetId;
+      });
+    });
+  });
+
+  // Create product
+  document.getElementById("create-product-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const res = await fetch("/api/admin/products", {
+      method: "POST",
+      body: new FormData(form),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      notify(data.error || "Error al guardar producto.", true);
+    }
+  });
+
+  // Edit product modal
+  const editModal = document.getElementById("edit-product-modal");
+  document.getElementById("close-edit-modal")?.addEventListener("click", () => {
+    if (editModal) editModal.hidden = true;
+  });
+
+  document.addEventListener("click", async (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    const editBtn = target.closest("[data-edit-product]") as HTMLElement | null;
+    if (editBtn) {
+      const p = JSON.parse(editBtn.getAttribute("data-edit-product") || "{}");
+      (document.getElementById("ep-id") as HTMLInputElement).value = String(p.id);
+      (document.getElementById("ep-name") as HTMLInputElement).value = p.name;
+      (document.getElementById("ep-price") as HTMLInputElement).value = String(p.price);
+      (document.getElementById("ep-stock") as HTMLInputElement).value = String(p.stock);
+      (document.getElementById("ep-cat") as HTMLSelectElement).value = String(p.categoryId || "");
+      (document.getElementById("ep-desc") as HTMLTextAreaElement).value = p.description;
+      (document.getElementById("ep-photo") as HTMLInputElement).value = p.photo;
+      (document.getElementById("ep-featured") as HTMLInputElement).checked = Boolean(p.featured);
+      if (editModal) editModal.hidden = false;
+      return;
+    }
+
+    const delProd = target.closest("[data-delete-product]") as HTMLElement | null;
+    if (delProd) {
+      if (!confirm("¿Eliminar este producto?")) return;
+      const id = Number(delProd.getAttribute("data-delete-product"));
+      const res = await fetch("/api/admin/products", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (res.ok) window.location.reload();
+      return;
+    }
+
+    const delTeam = target.closest("[data-delete-team]") as HTMLElement | null;
+    if (delTeam) {
+      if (!confirm("¿Eliminar este miembro del equipo?")) return;
+      const id = Number(delTeam.getAttribute("data-delete-team"));
+      const res = await fetch("/api/admin/team", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (res.ok) window.location.reload();
+      return;
+    }
+
+    const toggleRole = target.closest("[data-toggle-role]") as HTMLElement | null;
+    if (toggleRole) {
+      const id = Number(toggleRole.getAttribute("data-toggle-role"));
+      const role = toggleRole.getAttribute("data-next-role");
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, role }),
+      });
+      if (res.ok) window.location.reload();
+      return;
+    }
+
+    const delUser = target.closest("[data-delete-user]") as HTMLElement | null;
+    if (delUser) {
+      if (!confirm("¿Eliminar este usuario?")) return;
+      const id = Number(delUser.getAttribute("data-delete-user"));
+      const res = await fetch("/api/admin/users", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (res.ok) window.location.reload();
+    }
+  });
+
+  document.getElementById("edit-product-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const res = await fetch("/api/admin/products", {
+      method: "PUT",
+      body: new FormData(form),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      notify(data.error || "No se pudo actualizar.", true);
+    }
+  });
+
+  document.getElementById("create-team-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const res = await fetch("/api/admin/team", {
+      method: "POST",
+      body: new FormData(form),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      notify(data.error || "No se pudo añadir.", true);
+    }
+  });
+
+  document.querySelectorAll("[data-order-status]").forEach((sel) => {
+    sel.addEventListener("change", async () => {
+      const select = sel as HTMLSelectElement;
+      const id = Number(select.getAttribute("data-order-status"));
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: select.value }),
+      });
+      if (res.ok) {
+        notify(`Estado del pedido #${id} actualizado a ${select.value}.`);
+      } else {
+        notify("No se pudo actualizar el estado del pedido.", true);
+      }
+    });
+  });
+</script>

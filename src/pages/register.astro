@@ -1,0 +1,85 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+import { getSession } from "../lib/auth";
+
+const session = await getSession(Astro.cookies);
+if (session.user) {
+  return Astro.redirect("/");
+}
+
+const error = Astro.url.searchParams.get("error");
+const next = Astro.url.searchParams.get("next") || "/";
+---
+
+<StoreLayout title="Crear Cuenta — Fauna Studio">
+  <section class="section">
+    <div class="container auth-wrap">
+      <div class="card auth-card">
+        <span class="eyebrow">Registro</span>
+        <h1 class="serif">Únete a Fauna Studio</h1>
+        <p class="auth-sub">Crea tu cuenta para tramitar pedidos y seguir el estado de tus envíos.</p>
+
+        {error === "exists" && <div class="alert alert-error">Ya existe una cuenta registrada con ese email.</div>}
+        {error === "validation" && <div class="alert alert-error">Revisa los datos: la contraseña debe tener al menos 6 caracteres.</div>}
+
+        <form method="POST" action="/api/auth/register" class="auth-form">
+          <input type="hidden" name="next" value={next} />
+          <div class="field">
+            <label for="name">Nombre completo</label>
+            <input id="name" name="name" type="text" required class="input" placeholder="Tu nombre y apellidos" />
+          </div>
+          <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" required class="input" placeholder="nombre@correo.com" />
+          </div>
+          <div class="field">
+            <label for="password">Contraseña (mín. 6 caracteres)</label>
+            <input id="password" name="password" type="password" minlength="6" required class="input" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Crear cuenta</button>
+        </form>
+
+        <p class="auth-switch">
+          ¿Ya tienes cuenta? <a href={`/login?next=${encodeURIComponent(next)}`}>Inicia sesión</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .auth-wrap {
+    display: grid;
+    place-items: center;
+  }
+  .auth-card {
+    width: min(470px, 100%);
+    padding: 2.2rem;
+  }
+  .auth-card h1 {
+    margin: 0.45rem 0 0.4rem;
+    color: var(--forest);
+    font-size: 2rem;
+  }
+  .auth-sub {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .auth-switch {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .auth-switch a {
+    color: var(--terracotta-dark);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+</style>

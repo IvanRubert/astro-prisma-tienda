@@ -1,0 +1,131 @@
+---
+import StoreLayout from "../layouts/StoreLayout.astro";
+import { prisma } from "../lib/prisma";
+
+const teamMembers = await prisma.team.findMany({ orderBy: { id: "asc" } });
+---
+
+<StoreLayout title="Sobre Nosotros — Fauna Studio">
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Nuestra historia</span>
+      <h1>Una boutique nacida del respeto animal</h1>
+      <p>
+        Reunimos nutrición natural, diseño funcional para el hogar y atención clínica preventiva bajo un mismo techo en Valencia.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-split">
+      <div class="about-img">
+        <img src="/images/about-pets.svg" alt="Equipo y mascotas en Fauna Studio" />
+      </div>
+      <div>
+        <span class="eyebrow">Cómo empezamos</span>
+        <h2 class="section-title">Menos productos superfluos, mejor criterio veterinario.</h2>
+        <p style="color: var(--muted); margin: 1rem 0;">
+          Fauna Studio nació en 2021 cuando cuatro profesionales de la nutrición, la etología y la peluquería canina decidimos crear la tienda a la que nos gustaría acudir con nuestros propios animales.
+        </p>
+        <p style="color: var(--muted); margin: 0 0 1.4rem;">
+          Cada artículo del catálogo pasa por una evaluación de ingredientes, durabilidad y ergonomía antes de llegar a nuestras estanterías.
+        </p>
+        <div class="values-grid">
+          <div class="card value-box">
+            <strong>Transparencia</strong>
+            <span>Etiquetado claro y origen verificado en cada receta.</span>
+          </div>
+          <div class="card value-box">
+            <strong>Cuidado amable</strong>
+            <span>Sin jaulas, sin prisas y respetando sus señales de calma.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Personas detrás del proyecto</span>
+          <h2 class="section-title">Conoce al equipo</h2>
+        </div>
+        <a href="/team" class="btn btn-outline">Ver fichas completas</a>
+      </div>
+
+      <div class="grid-4">
+        {
+          teamMembers.map((member) => (
+            <article class="card member-card">
+              <img src={member.photo} alt={member.name} />
+              <div class="member-info">
+                <h3 class="serif">{member.name}</h3>
+                <span>{member.designation}</span>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  .about-split {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 2.8rem;
+    align-items: center;
+  }
+  .about-img {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .values-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .value-box {
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .value-box strong {
+    color: var(--forest);
+    font-family: var(--font-serif);
+  }
+  .value-box span {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .member-card {
+    overflow: hidden;
+  }
+  .member-card img {
+    aspect-ratio: 4 / 4.2;
+    object-fit: cover;
+  }
+  .member-info {
+    padding: 1.1rem;
+  }
+  .member-info h3 {
+    margin: 0;
+    color: var(--forest);
+    font-size: 1.1rem;
+  }
+  .member-info span {
+    font-size: 0.84rem;
+    color: var(--terracotta);
+    font-weight: 700;
+  }
+  @media (max-width: 860px) {
+    .about-split,
+    .values-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
